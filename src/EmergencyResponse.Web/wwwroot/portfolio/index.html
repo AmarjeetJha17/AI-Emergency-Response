@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="AI Emergency Response is a .NET portfolio project for incident management, operational coordination, and human-reviewed AI workflows." />
+    <meta name="theme-color" content="#10231f" />
+    <title>AI Emergency Response — Project Showcase</title>
+    <link rel="stylesheet" href="/css/portfolio-showcase.css" />
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="#top" aria-label="AI Emergency Response home">
+            <span class="brand-mark" aria-hidden="true">ER</span>
+            <span>AI Emergency Response</span>
+        </a>
+        <nav aria-label="Main navigation">
+            <a href="#overview">Overview</a>
+            <a href="#architecture">Architecture</a>
+            <a href="#screens">Screens</a>
+        </nav>
+        <a class="top-link" href="https://github.com/AmarjeetJha17/AI-Emergency-Response" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main id="top">
+        <section class="hero shell" aria-labelledby="page-title">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="status-dot"></span> Hosted portfolio showcase</p>
+                <h1 id="page-title">Clarity when<br />every minute matters.</h1>
+                <p class="intro">An incident-management and coordination platform built to bring reports, response resources, and operational context into one place.</p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="#overview">Explore the project <span aria-hidden="true">↓</span></a>
+                    <a class="button button-quiet" href="https://www.youtube.com/results?search_query=AI+Emergency+Response+Amarjeet+Jha" target="_blank" rel="noreferrer">Find it on YouTube <span aria-hidden="true">↗</span></a>
+                </div>
+                <p class="notice"><strong>Showcase mode.</strong> This hosted page is a static project tour. It does not run the API, database, AI services, or interactive response workflows.</p>
+            </div>
+            <div class="hero-visual">
+                <div class="visual-label"><span>01 / Operations overview</span><span>UI snapshot</span></div>
+                <img src="/portfolio/dashboard.png" alt="Screenshot of the emergency operations dashboard with incident counts and review queues" />
+                <div class="visual-caption"><span>Emergency Operations Center</span><span>Captured from the full application</span></div>
+            </div>
+        </section>
+
+        <section class="stats shell" aria-label="Project summary">
+            <div><strong>10</strong><span>.NET</span><small>Application runtime</small></div>
+            <div><strong>3</strong><span>layers</span><small>Domain · Application · Infrastructure</small></div>
+            <div><strong>Human</strong><span>review</span><small>People remain in control</small></div>
+            <div><strong>Synthetic</strong><span>data</span><small>Portfolio demonstration only</small></div>
+        </section>
+
+        <section id="overview" class="section shell">
+            <div class="section-heading">
+                <p class="eyebrow">01 — Project overview</p>
+                <h2>One workspace for a changing situation.</h2>
+                <p>Reports arrive with partial information. Conditions change. This project explores how responders can review incoming incidents, understand geographic context, and coordinate limited resources with an audit trail.</p>
+            </div>
+            <div class="feature-grid">
+                <article class="feature-card feature-dark">
+                    <span class="feature-number">01</span><h3>Incident intake & review</h3>
+                    <p>Capture reports, classify severity with deterministic rules, examine evidence, and review possible duplicates.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-number">02</span><h3>Operational coordination</h3>
+                    <p>View incidents on a map, track resources and escalations, and bring related events into operational situations.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-number">03</span><h3>Human-reviewed AI</h3>
+                    <p>Optional AI workflows can extract facts and draft recommendations. Human review and explicit approval remain central.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-number">04</span><h3>Traceable decisions</h3>
+                    <p>Authorization, status history, concurrency controls, and audit records support careful operational workflows.</p>
+                </article>
+            </div>
+            <p class="safety-note"><strong>Important:</strong> This is a software portfolio project, not an emergency-services system. Do not use it to report or coordinate real emergencies.</p>
+        </section>
+
+        <section id="architecture" class="architecture-band">
+            <div class="shell architecture-content">
+                <div class="section-heading section-heading-light">
+                    <p class="eyebrow">02 — Architecture</p>
+                    <h2>A layered .NET application.</h2>
+                    <p>The full application separates its MVC web client, Web API, business rules, and persistence. Optional integrations support AI, search, files, and messaging.</p>
+                </div>
+                <div class="architecture-flow" aria-label="Full application architecture">
+                    <div class="arch-node"><span>01</span><strong>Browser</strong><small>Razor · JavaScript</small></div>
+                    <span class="arch-arrow" aria-hidden="true">→</span>
+                    <div class="arch-node"><span>02</span><strong>MVC Web</strong><small>ASP.NET Core</small></div>
+                    <span class="arch-arrow" aria-hidden="true">→</span>
+                    <div class="arch-node"><span>03</span><strong>Web API</strong><small>REST · SignalR</small></div>
+                    <span class="arch-arrow" aria-hidden="true">→</span>
+                    <div class="arch-node"><span>04</span><strong>Domain & data</strong><small>EF Core · SQL Server</small></div>
+                </div>
+                <div class="tech-list" aria-label="Technology stack">
+                    <span>C#</span><span>.NET 10</span><span>ASP.NET Core MVC</span><span>Web API</span><span>EF Core</span><span>SQL Server 2025</span><span>Native vectors</span><span>SignalR</span><span>Leaflet</span><span>Bootstrap</span><span>ML.NET</span><span>Azure AI integrations</span><span>Docker</span><span>Azure Bicep</span>
+                </div>
+                <p class="architecture-footnote">The public Heroku deployment runs only the showcase page and its static assets. The architecture above describes the full project; it is not running behind this URL.</p>
+            </div>
+        </section>
+
+        <section id="screens" class="section shell">
+            <div class="section-heading section-heading-row">
+                <div><p class="eyebrow">03 — Interface snapshots</p><h2>Designed for fast scanning.</h2></div>
+                <p>Selected screens from the full application. These images are illustrative captures; the hosted showcase does not connect to live application data.</p>
+            </div>
+            <div class="gallery">
+                <figure class="gallery-item gallery-wide">
+                    <img src="/portfolio/incident-queue.png" alt="Incident review queue showing reports and severity indicators" loading="lazy" />
+                    <figcaption><span>Incident review</span><span>Structured intake and triage</span></figcaption>
+                </figure>
+                <figure class="gallery-item">
+                    <img src="/portfolio/live-map.png" alt="Map interface showing incidents and response resources" loading="lazy" />
+                    <figcaption><span>Geographic context</span><span>Map-based operations</span></figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="closing-band">
+            <div class="shell closing-content">
+                <div><p class="eyebrow">Explore the engineering</p><h2>Built in the open.</h2><p>Review the source, architecture notes, and implementation details on GitHub.</p></div>
+                <div class="closing-links">
+                    <a class="button button-light" href="https://github.com/AmarjeetJha17/AI-Emergency-Response" target="_blank" rel="noreferrer">GitHub repository <span aria-hidden="true">↗</span></a>
+                    <a class="button button-outline-light" href="https://www.youtube.com/results?search_query=AI+Emergency+Response+Amarjeet+Jha" target="_blank" rel="noreferrer">YouTube search <span aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer shell"><span>AI Emergency Response · Portfolio showcase</span><span>Independent software project · Synthetic demonstration</span></footer>
+</body>
+</html>
