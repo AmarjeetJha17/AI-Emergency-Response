@@ -1,180 +1,287 @@
 # AI Emergency Response
 
+**A full-stack incident-management and coordination platform built with C# and .NET 10.**
+
 [![CI](https://github.com/AmarjeetJha17/AI-Emergency-Response/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/AmarjeetJha17/AI-Emergency-Response/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/AmarjeetJha17/AI-Emergency-Response/actions/workflows/codeql.yml/badge.svg?branch=master)](https://github.com/AmarjeetJha17/AI-Emergency-Response/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-An incident-management and coordination platform for collecting reports, reviewing hazards, organizing response resources, and maintaining operational context. The repository contains an ASP.NET Core Web application and API, domain and application layers, SQL persistence, Azure deployment definitions, and local synthetic-demo tooling.
+AI Emergency Response explores how software can help operational teams report incidents, monitor changing situations, coordinate resources, and use AI-assisted analysis while keeping people responsible for decisions. It is an engineering and portfolio project, not a production emergency-dispatch system.
 
-**Portfolio demo status (26 October 2026):** the Web and API applications are deployed to Azure Container Apps in Central US. The maintainer verified the Web homepage and login, both application health endpoints (HTTP 200), SQL connectivity, and that API AI inference is disabled. These checks demonstrate a hosted portfolio environment, not operational readiness or a complete emergency-response workflow.
+[Portfolio showcase](https://blooming-spire-13305-68de123a1cb9.herokuapp.com/) · [YouTube walkthrough](https://youtu.be/MRcmSNi9vns) · [Source repository](https://github.com/AmarjeetJha17/AI-Emergency-Response)
 
-[Open the demo](https://ca-er-web-portfolio.blacksand-fa4db74f.centralus.azurecontainerapps.io/) · [API readiness](https://ca-er-api-portfolio.blacksand-fa4db74f.centralus.azurecontainerapps.io/health/ready) · [GitHub repository](https://github.com/AmarjeetJha17/AI-Emergency-Response)
+The hosted portfolio URL is a static project tour with screenshots. It is separate from the full Web/API application described below. Do not use this software to report, manage, or coordinate real emergencies.
 
-This is a software portfolio project, not an emergency-services system. Do not use it to report or coordinate real emergencies.
+## Project objectives
 
-## Overview
+- Keep incident reports, status history, location, evidence, and operational notes together.
+- Give operators geographic and dashboard views of incidents and resources.
+- Model assignments, escalations, notifications, and grouped operational situations.
+- Add AI-supported extraction, retrieval, and recommendations with review and policy controls.
+- Make service boundaries, configuration, tests, and deployment infrastructure visible to developers.
 
-Emergency coordination involves overlapping reports, changing conditions, limited resources, and decisions that need an audit trail. This application brings incident reporting, geographic context, resources, escalations, and operational knowledge into a single interface. Optional AI components can extract facts and offer recommendations; deterministic rules evaluate severity and priority. Human review remains essential.
+## Features
 
-Deterministic business rules evaluate severity and priority. Optional AI components can extract information and offer recommendations in configured environments. Human review and authenticated commands are the intended controls. Known authorization and recovery gaps still block operational use; see the [feature evidence and limitations](docs/portfolio/feature-verification.md).
+### Incident management
 
-## Key capabilities
+- ASP.NET Core API endpoints and MVC pages support incident reporting, filtering, detail review, status changes, locations, media metadata, and history.
+- Deterministic rules calculate severity and priority scores with recorded reasons.
+- Duplicate detection can combine text embeddings with time, location, and incident type. Candidate matches require review before relationships are confirmed.
+- Image and video evidence workflows include validation and visual-review components. Video frame extraction depends on external runtime tools that are not included in the API image.
 
-### Incident management and intelligence
+### Coordination and operational context
 
-- Incident creation, retrieval, filtering, pagination, locations, and status history.
-- Structured AI fact extraction and candidate classification with review states.
-- Deterministic severity and priority scoring.
-- Duplicate candidates combining embeddings, geography, time, and incident type; human review before confirming relationships.
-- Image/video evidence flows, file validation, and visual-review components. AI-assisted visual analysis is disabled in the hosted demo; video processing requires runtime tools not included in the current API image.
+- Dashboards and Leaflet maps show incident and resource information.
+- Resources have status, location, assignments, history, and row-version concurrency protection. Assignment is an application workflow; it does not contact or dispatch real responders.
+- Operators can acknowledge or resolve escalations and review operational situations formed from related incidents.
+- Notifications are persisted. SignalR publishes update hints; clients refresh API snapshots after reconnect rather than treating hub messages as a durable event log.
 
-### Operational coordination
+### AI, knowledge, and predictive components
 
-- Dashboards, Leaflet incident/resource maps, and command-center views.
-- Resource recommendations, assignments, state transitions, concurrency controls, and audit history.
-- Escalation acknowledgment/resolution and clustering of operational situations.
-- Persistent notifications and SignalR update hints with API snapshot refresh after reconnect.
-- Recipient and action authorization exist but need further hardening; their presence does not prove every route is correctly isolated.
+- Optional Azure OpenAI chat and embedding clients support structured incident analysis, duplicate matching, visual analysis, and Copilot flows.
+- Knowledge documents can be parsed, chunked, embedded, and retrieved through Azure AI Search when those services are configured.
+- Copilot includes citations, grounding checks, conversation memory, feedback, and read-only query tools.
+- Controlled Copilot actions are stored as proposals with approval, expiry, policy revalidation, and audit metadata. The implemented executable note/tag actions do not dispatch resources.
+- ML.NET code includes escalation-risk, forecasting, resource-demand, and hotspot components. Model quality and operational predictive accuracy are not established by the presence of these components.
 
-### Generative AI and knowledge
+AI is configurable and requires provider configuration when enabled. The hosted showcase is static and makes no live AI claim. Treat any AI output in a configured application environment as advisory and verify it independently.
 
-- PDF, DOCX, text, and Markdown knowledge processing, chunks, embeddings, and Azure AI Search retrieval.
-- Copilot citations, grounding checks, conversation memory, and feedback.
-- Read-only tools for incidents, resources, situations, predictions, notifications, and environmental context.
-- Controlled proposals with explicit approval, expiry, revalidation, and audit. Executable actions currently add incident **notes or tags**, not dispatch responders.
+## Screenshots
 
-### Predictive intelligence
+These are genuine repository screenshots from a local portfolio verification session. They show selected screens, not a complete or current end-to-end acceptance run.
 
-- ML.NET escalation-risk and forecasting components, resource-demand and geographic-hotspot analysis.
-- Versioned feature snapshots and temporal evaluation foundations.
-- The checked-in escalation model is a development artifact with zero recorded training/validation/test rows; operational accuracy is not established.
+| Dashboard | Incident queue |
+|---|---|
+| ![Dashboard with incident counts and operational status](docs/portfolio/screenshots/dashboard-2026-10-18.png) | ![Incident review queue](docs/portfolio/screenshots/incident-queue-2026-10-18.png) |
 
-### Reliability and engineering
+| Map | Resource command center |
+|---|---|
+| ![Operational map with incident and resource context](docs/portfolio/screenshots/live-map-overview-2026-10-18.png) | ![Resource command center in a loading state](docs/portfolio/screenshots/resource-command-center-loading-2026-10-18.png) |
 
-- Identity, JWT/cookie authentication, permissions, EF Core migrations, and SQL persistence.
-- Transactional outbox and Azure Service Bus for selected incident jobs.
-- Logging, health checks, telemetry declarations, and dependency-failure handling.
-- Unit/SQL integration tests, offline AI evaluation, NBomber smoke workloads, security scanning, Docker packaging, and Bicep infrastructure definitions.
+| Situation center | Copilot question form |
+|---|---|
+| ![Situation center screenshot](docs/portfolio/screenshots/situation-command-center-2026-10-18.png) | ![Copilot question form without a claimed response](docs/portfolio/screenshots/copilot-question-form-2026-10-18.png) |
 
-These describe codebase components, not a claim that every workflow or external provider is active in the hosted demo. Resource assignment does not dispatch responders or contact emergency authorities. Several queues remain in memory, workers run inside the API, and some retry/side-effect paths are not crash-safe.
-
-**Hosted demo AI status:** `AI__Enabled=false`. No live Azure OpenAI inference, computer-vision analysis, AI-generated Copilot responses, or operational predictive-AI results are claimed for the deployed demo. AI-dependent operations are configured to return a controlled disabled response.
+The resource screenshot is visibly in a loading state. The Copilot screenshot documents the question form; it is not evidence of a generated answer. More images and their evidence notes are indexed in [portfolio screenshots](docs/portfolio/screenshots/README.md).
 
 ## Architecture
 
+The repository uses a **layered application architecture** split across Domain, Application, Infrastructure, API, and MVC Web projects. The API and Web are separate ASP.NET Core processes; this is not a set of independently deployed domain microservices. Infrastructure contains EF Core persistence and integrations. Some selected work is sent through Azure Service Bus when configured; several background queues remain process-local and run in the API process.
+
 ```mermaid
 flowchart LR
-    Browser[Browser] --> Web[ASP.NET Core MVC Web\nContainer Apps, Central US]
-    Browser -. SignalR .-> API[ASP.NET Core API\nContainer Apps, Central US]
-    Web --> API
-    API --> App[Application and domain layers]
+    Browser[Browser: Razor UI and JavaScript] --> Web[ASP.NET Core MVC Web]
+    Browser -. SignalR connection .-> API[ASP.NET Core Web API]
+    Web -->|HTTP API clients| API
+    API --> App[Application layer]
+    App --> Domain[Domain model and rules]
     App --> Infra[Infrastructure services]
-    Infra --> EF[EF Core]
-    EF --> SQL[Azure SQL\nMicrosoft Entra authentication]
-    Web --> Blob[Azure Blob Storage\nData Protection key ring]
-    API --> Blob2[Azure Blob Storage\nmedia and knowledge files]
-    Web -. managed identity .-> Blob
-    API -. managed identity .-> SQL
-    API -. managed identity .-> Blob2
-    ACR[Azure Container Registry\nEast US 2] -. AcrPull via managed identity .-> Web
-    ACR -. AcrPull via managed identity .-> API
-    API -. disabled in hosted demo .-> AI[Optional AI and Search integrations]
+    Infra --> SQL[(SQL Server 2025)]
+    API --> Blob[(Optional Azure Blob Storage)]
+    API --> Search[(Optional Azure AI Search)]
+    API --> AI[Optional Azure OpenAI]
+    API -. selected durable jobs when configured .-> Bus[Azure Service Bus]
+    Web -. shared Data Protection keys when configured .-> Blob
 ```
 
-The hosted portfolio uses separate ASP.NET Core MVC Web and ASP.NET Core API Container Apps in Central US. The API uses EF Core with Azure SQL and managed identities for SQL and Blob Storage access; both apps use managed identities to pull images from the East US 2 registry. The Web app stores Data Protection keys in Blob Storage without Key Vault wrapping in this synthetic-only demo. The browser also connects directly to the API SignalR hub. There is **no standalone Worker host**; selected queues remain process-local. Optional AI/Search integrations shown in the broader codebase are not active in this deployment. See [architecture notes](docs/architecture) and the [network contract](docs/deployment/network-architecture.md).
+```mermaid
+sequenceDiagram
+    actor Reporter
+    participant Web as MVC Web
+    participant API as Web API
+    participant Rules as Application/domain rules
+    participant DB as SQL Server
+    Reporter->>Web: Submit incident report
+    Web->>API: Authenticated API request
+    API->>Rules: Validate and calculate severity/priority
+    Rules-->>API: Scores and reasons
+    API->>DB: Save incident and status history
+    DB-->>API: Persisted incident
+    API-->>Web: Incident response
+    Web-->>Reporter: Show confirmation and review state
+```
 
-## Technology stack
+```mermaid
+flowchart TD
+    Incident[Incident or document input] --> Checks[Input validation and security checks]
+    Checks --> Queue[Configured processing queue]
+    Queue --> Provider[Optional AI provider]
+    Provider --> Result[Analysis or recommendation]
+    Result --> Policy[Review and policy checks]
+    Policy --> Human[Authorized human reviews]
+    Human -->|approve permitted proposal| Action[Allowed note/tag action]
+    Human -->|reject or defer| Record[Persist decision and audit metadata]
+    Action --> Record
+```
 
-| Area | Technologies |
+The AI diagram describes the controlled proposal path. Not every AI result becomes an executable action; many results are stored for review. Queue durability varies by job type.
+
+### Technology stack
+
+| Area | Technologies used in the repository |
 |---|---|
-| Backend | C#, .NET 10, ASP.NET Core MVC/Web API, EF Core |
-| Data | SQL Server 2025, relational models, migrations, row versions, native vectors |
-| AI/ML | Microsoft.Extensions.AI, Azure OpenAI/Foundry, embeddings, RAG, structured outputs, ML.NET |
-| UI/realtime | Razor, JavaScript, SignalR, Leaflet, Bootstrap, Syncfusion |
-| Quality/operations | xUnit, Moq, Coverlet, CodeQL, dependency review, NBomber, Docker, Azure Bicep |
-| Azure target | Container Apps, Azure SQL, Blob Storage, Container Registry, Log Analytics, managed identities; optional Key Vault, Search, and Service Bus integrations |
+| Backend | C#, .NET 10, ASP.NET Core MVC, ASP.NET Core Web API |
+| Application/data | Layered Domain and Application projects, EF Core, SQL Server 2025 |
+| UI | Razor, JavaScript, Bootstrap, Leaflet, Syncfusion components |
+| AI/ML | Azure OpenAI via `Microsoft.Extensions.AI`, Azure AI Search integration, ML.NET |
+| Realtime | ASP.NET Core SignalR |
+| Infrastructure | Docker, Azure Bicep, Azure Container Apps, Azure SQL, Blob Storage; optional Service Bus/Search/Key Vault |
+| Quality | xUnit, Moq, Coverlet, SQL integration tests, offline Copilot evaluation, load-test project, CI, CodeQL, dependency review |
 
-Syncfusion is separately licensed and its key is required at Web startup. Obtain your own valid license; it is not included in this repository.
+## Data model
 
-## Testing and evidence
+`ApplicationDbContext` extends ASP.NET Core Identity's EF Core context. The model includes:
 
-CI restores/builds the solution, checks pending EF model changes, runs unit and SQL-backed integration tests, evaluates offline AI fixtures, executes a performance smoke workload, and enforces **70% combined Domain/Application line coverage**. Container image builds and Bicep compilation are additional quality jobs. CodeQL and dependency review run separately.
+- Incidents, types, departments, locations, media references, notes, tags, duplicate candidates/relations, and status history.
+- Resources, assignments, and resource status history. Resources use a SQL Server row version as a concurrency token.
+- Escalations, operational situations and their incident links, notifications, and audit records.
+- AI analyses, visual analyses, knowledge documents/chunks, Copilot conversations/messages/feedback/action proposals, outbox messages, and background-job execution records.
 
-Verified snapshot for portfolio commit `41aadf9` (CI on 2026-10-14 UTC): **509 unit tests**, **86 SQL integration tests**, and **79.46% combined Domain/Application coverage**, all passing. Docker builds, Bicep compilation, CodeQL and dependency review also passed. [Run evidence](https://github.com/AmarjeetJha17/AI-Emergency-Response/actions/runs/38534715013). This is a dated result, not a guarantee about another commit or coverage of Infrastructure/Web/API.
+Incident embeddings are mapped to SQL Server's native `vector(1536)` type and used by the duplicate-detection implementation when embedding services are enabled. The schema contains additional AI and operational entities; this does not imply each service is configured or used in every deployment. See the EF configurations and migrations under `src/EmergencyResponse.Infrastructure/Persistence`.
 
-The live-AI workflow can skip successfully when provider settings are missing. Its green badge alone is not real-model evaluation evidence. A short local/CI workload is not production capacity. The 2026-10-17 baseline regression run passed the Release build (49 warnings, 0 errors), 572 unit tests, 89 SQL integration tests against the dedicated `EmergencyResponse_IntegrationTests` database, 28 UI JavaScript tests, and JavaScript syntax checks. These checks predate later API startup, SignalR logging, and Copilot conversation-memory changes. Current 2026-10-18 screenshots provide bounded desktop evidence for the dashboard, incident queue/report form, map, duplicate review, notifications, Copilot question form, Resource Command Center, and Situation Center; they do not establish responsive or end-to-end acceptance. The Resource Command Center was still loading eligible incidents, the Situation Center showed no active situations, and no Copilot response was captured. The Copilot EF tracking fix has a regression test, but the focused build/test attempt stopped during project-reference SDK resolution on this host before compiling or running tests. See the dated [portfolio register](docs/portfolio/feature-verification.md), [UI verification](docs/portfolio/ui-ux-verification.md), [screenshot index](docs/portfolio/screenshots/README.md), [testing docs](docs/testing), and actual [Actions history](https://github.com/AmarjeetJha17/AI-Emergency-Response/actions).
+## Authentication and authorization
 
-## Deployment and safety status
+The API uses ASP.NET Core Identity for user and role storage, issues JWTs, and applies role and permission policies to protected API actions. The MVC Web application uses an HTTP-only, secure cookie and calls the API through server-side typed HTTP clients; browser-side map/realtime integrations also connect to API endpoints.
 
-The hosted portfolio demo uses the isolated templates `infra/portfolio-demo-api.bicep` and `infra/portfolio-demo-web.bicep`. The broader staging and pilot deployment is separate and remains **NO-GO**; see the [pilot decision](docs/deployment/pilot-go-no-go.md) and [staging report](docs/deployment/staging-verification.md). The deployment record contains a dated history; its earlier statements that apps were absent describe those earlier checkpoints, not the current demo.
+Role/permission checks and security middleware exist in source, but their presence is not proof that every access path is correct. The repository's security and feature-verification notes record gaps that must be resolved before any real operational use. Do not treat the portfolio showcase as an authenticated application; it has no login or API access.
 
-The deployed Web app runs in `PortfolioDemo` and persists Data Protection keys to Blob Storage **without Key Vault wrapping**. This is a reduced-security fallback strictly for synthetic demonstration data. Do not use it for real users, sensitive data, or production. The API's JWT key and initial admin password, and the Web Syncfusion license, are supplied as Container Apps secrets; no secret values belong in this repository.
+## Local development
 
-The hosted homepage/login, health endpoints, SQL connectivity, and AI-disabled configuration have been verified by the maintainer. Full end-to-end workflows, real AI provider behavior, emergency-authority integration, durable-job recovery, alert delivery, and restoration are not established. This project is **not approved for real-world emergency operations**.
+### Prerequisites
 
-- In environments where AI is enabled, classifications, forecasts, and Copilot answers are advisory and require verification. AI is disabled in the hosted demo.
-- Authorization gaps, process-local jobs, retry semantics, and crash recovery require correction before a pilot.
-- Video runtime dependencies and malware-scanning integration are incomplete.
-- Do not use this development project to coordinate real emergencies.
+- .NET 10 SDK.
+- SQL Server 2025 for the full application schema, including native vector columns.
+- A Syncfusion license key for normal Web application startup.
+- An HTTPS development certificate for the checked-in launch profiles.
+- Azure OpenAI credentials and chat/embedding deployments if AI remains enabled. AI can be disabled for non-AI development with `AI:Enabled=false`; the corresponding services return disabled implementations.
+- Azure AI Search, Azure Storage, or Service Bus only for workflows that use those integrations.
 
-### Reproducing the Azure portfolio deployment
-
-Reproduction requires an Azure subscription and deployment permissions, the Central US resource group and Container Apps environment with its VNet/subnet and Log Analytics workspace, the existing East US 2 Container Registry and immutable images, Azure SQL with Entra authentication and a contained API identity, Blob Storage containers for media/knowledge/Data Protection, and user-assigned identities with narrowly scoped registry, SQL, and Storage access. The API and Web also require secure runtime values (JWT signing key, initial admin password if the account must be seeded, and a valid Syncfusion license). Follow the isolated templates and current-state notes in the [portfolio deployment record](docs/deployment/cost-conscious-portfolio-demo.md); do not use the broad staging/pilot templates as a shortcut. AI model deployment and inference permissions are not prerequisites for this demo. Azure resources incur charges, so check current resource state and cost before provisioning or leaving services running.
-
-## Repository structure
-
-```text
-src/      Domain, Application, Infrastructure, Api, Web
-tests/    UnitTests, IntegrationTests, CopilotEvaluation, LoadTests
-ml/       EmergencyResponse.PredictiveTraining
-tools/    EmergencyResponse.SearchIndexProvisioner, EmergencyResponse.DemoData
-infra/    Azure Bicep foundation, apps, preview, migration-runner templates
-docker/   Web and API Dockerfiles
-scripts/  Quality, deployment, and recovery utilities
-docs/     Architecture, security, testing, deployment, portfolio evidence
-```
-
-## Getting started
-
-Prerequisites: .NET 10 SDK, SQL Server 2025, and environment-specific configuration. Running the Web app also requires a valid Syncfusion license. Full AI/RAG workflows require configured providers and permitted access; there is no general offline demo provider.
-
-From the repository root:
+Restore the repository-local EF tool and build the solution:
 
 ```powershell
 dotnet tool restore
 dotnet restore AI-Emergency-Response.slnx
 dotnet build AI-Emergency-Response.slnx --configuration Release
+dotnet dev-certs https --trust
+```
+
+### Configure local secrets
+
+The API and Web projects have User Secrets IDs. Use User Secrets or environment variables for local values; do not put credentials in tracked JSON. For an isolated local SQL Server, configure at least:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<your local SQL Server 2025 connection string>" --project src/EmergencyResponse.Api
+dotnet user-secrets set "Jwt:SecretKey" "<random signing key of at least 32 characters>" --project src/EmergencyResponse.Api
+dotnet user-secrets set "Syncfusion:LicenseKey" "<your Syncfusion license key>" --project src/EmergencyResponse.Web
+```
+
+If AI is enabled, provide `AI:Endpoint`, `AI:Deployment`, and `AI:EmbeddingDeployment`, plus either `AI:ApiKey` or an Azure Identity credential with permission to use the configured endpoint. For a local run without a provider, set:
+
+```powershell
+dotnet user-secrets set "AI:Enabled" "false" --project src/EmergencyResponse.Api
+```
+
+The Web project's `ApiSettings:BaseUrl` defaults to the API HTTPS launch URL. Override it if you use a different endpoint. Environment variables use double underscores, for example `ConnectionStrings__DefaultConnection` and `AI__Enabled`.
+
+### Apply migrations and run
+
+Review the target server/database and pending migration operations before applying schema changes. The explicit EF command is:
+
+```powershell
+$env:ConnectionStrings__DefaultConnection = "<same local SQL connection string>"
+dotnet ef database update `
+  --project src/EmergencyResponse.Infrastructure `
+  --startup-project src/EmergencyResponse.Api `
+  --context ApplicationDbContext
+```
+
+The EF design-time context reads `ConnectionStrings__DefaultConnection` from the process environment, not API User Secrets. Set that variable in the current shell to the intended database connection before running EF; do not print or commit its value.
+
+Development and Test API startup also applies pending migrations before seeding reference data, roles, and the configured admin account. This can modify the database selected by `ConnectionStrings:DefaultConnection` or `ConnectionStrings:TestDatabase`. Never point a Development/Test startup at a shared or production database. Production startup does not auto-migrate; use a reviewed release migration process.
+
+Start the API and Web in separate terminals from the repository root:
+
+```powershell
+dotnet run --project src/EmergencyResponse.Api --configuration Release --launch-profile https
+```
+
+```powershell
+dotnet run --project src/EmergencyResponse.Web --configuration Release --launch-profile https
+```
+
+The launch profiles use API `https://localhost:7191` and Web `https://localhost:7201`. The API exposes `/health/live` and `/health/ready`; readiness includes tagged dependency checks and is distinct from liveness.
+
+### Create a migration
+
+```powershell
+dotnet ef migrations add <MigrationName> `
+  --project src/EmergencyResponse.Infrastructure `
+  --startup-project src/EmergencyResponse.Api `
+  --context ApplicationDbContext
+```
+
+Review the generated migration and model snapshot before committing. The CI workflow checks for pending EF model changes.
+
+## Docker and Azure
+
+Build the existing Web and API images from the repository root:
+
+```powershell
+docker build -f docker/Dockerfile.web -t emergencyresponse-web:local .
+docker build -f docker/Dockerfile.api -t emergencyresponse-api:local .
+```
+
+Both Dockerfiles publish the corresponding .NET 10 project, use the ASP.NET runtime image, expose container port 8080, and run as a non-root container user. They do not bake User Secrets into the images. Supply runtime configuration using the target platform's secret and environment-variable mechanism.
+
+Azure infrastructure is defined in Bicep under `infra/`, including general environment templates and isolated portfolio-demo templates. Those templates cover resources such as Container Apps, Azure SQL, storage, networking, identities, and optional integrations. They are not a one-command production deployment recipe: review the parameters, identity permissions, private networking, secret inputs, migration procedure, and costs before using any template. See [deployment documentation](docs/deployment), [configuration reference](docs/deployment/configuration-reference.md), and [portfolio deployment notes](docs/deployment/cost-conscious-portfolio-demo.md).
+
+The Railway PortfolioShowcase branch has separate instructions in [railway-showcase.md](docs/portfolio/railway-showcase.md). That showcase serves static portfolio content and does not deploy the API or database.
+
+## Testing
+
+Run unit tests:
+
+```powershell
 dotnet test tests/EmergencyResponse.UnitTests/EmergencyResponse.UnitTests.csproj --configuration Release
 ```
 
-These commands build the project; they do not configure services or migrate a database. API startup applies pending EF migrations before seeding in **Development** and **Test** only. Development startup can therefore change the configured database: verify its server and database name, review pending migrations, and back up retained data before starting the API. Production startup does not auto-migrate; use a reviewed release migration process. Follow the [local setup and synthetic demo script](docs/portfolio/demo-script.md) before starting API/Web or importing fixtures.
+Integration tests require a disposable SQL Server database named `EmergencyResponse_IntegrationTests`; test configuration comes from `ConnectionStrings__TestDatabase`. Load tests use a separate disposable `ConnectionStrings__LoadTestDatabase`. Never aim test configuration at shared or production data. The test harness may reset its guarded databases.
 
-Runtime secrets belong in User Secrets or environment variables. SQL test settings are intentionally empty in tracked files: supply `ConnectionStrings__TestDatabase` and `ConnectionStrings__LoadTestDatabase` for the dedicated disposable databases. Test setup can reset data; never point it at a shared or production database.
+The repository also contains offline Copilot evaluation fixtures and a load-test project. CI restores and builds the solution, checks EF model changes, runs unit and SQL integration tests, executes offline AI evaluation and a performance smoke workload, checks configured Domain/Application coverage, builds both container images, and compiles Bicep. CI green status does not establish live-provider quality, full end-to-end readiness, or operational capacity. See [test strategy](docs/testing/test-strategy.md), [AI evaluation](docs/testing/ai-evaluation.md), and the [GitHub Actions history](https://github.com/AmarjeetJha17/AI-Emergency-Response/actions).
 
-## Portfolio walkthrough
+## Known limitations and safety
 
-For the hosted demo, open the Web homepage, sign in using credentials supplied privately by the maintainer, then check the API readiness URL above. Current verified scope is homepage/login, both health endpoints, SQL connectivity, and AI disabled; verify any other pages during the session before presenting them as working. Use synthetic data only. For the local engineering walkthrough, see the [3–5 minute demo walkthrough](docs/portfolio/demo-walkthrough.md) and [local setup guide](docs/portfolio/demo-script.md). The [portfolio deck](docs/portfolio/AI-Emergency-Response-Portfolio-Deck.pptx) and [editable Markdown source](docs/portfolio/project-presentation.md) summarize the architecture and evidence boundaries. The [screenshot index](docs/portfolio/screenshots/README.md) contains historical local captures, not screenshots of this hosted release. Useful new captures would include the current homepage/login, a synthetic incident report/details view, the operational map/dashboard, and the readiness response; none are fabricated or claimed here.
+- This project is not approved for real emergency operations and does not contact emergency authorities.
+- Assigning a resource in the application does not dispatch a real responder.
+- AI, embeddings, search, Azure Maps context, Blob Storage, and Service Bus depend on configuration and external permissions. They may be disabled or unavailable.
+- Some job queues are in-memory and several retry/side-effect paths are not proven crash-safe or exactly-once.
+- Model quality, AI accuracy, sustained production capacity, disaster recovery, and operational outcomes are not established here.
+- Security, authorization, recovery, and integration concerns are documented in the [security notes](docs/security) and [feature verification register](docs/portfolio/feature-verification.md). Review those limits before extending or deploying the full application.
+- Use fabricated incidents and synthetic media only. Do not enter personal, sensitive, or real emergency information into the portfolio environment.
 
-The [DEMO18 dataset](docs/portfolio/synthetic-demo-data.md) imports six clearly marked synthetic reports, six resources, manual escalations, a manually grouped situation, and review reminders into an isolated local database. Import is idempotent and cleanup is ownership-scoped, but cleanup refuses to remove later application-owned evidence. The fixtures do not run AI, confirm duplicate relationships, send notifications, or dispatch resources. Local automated checks and selected authenticated MVC/API responses have passed at dated checkpoints. Current hosted-release screenshots and live AI/duplicate assessments are not included or claimed.
+## Repository layout
 
-## Current verification status
+```text
+src/       Domain, Application, Infrastructure, API, and MVC Web projects
+tests/     Unit, SQL integration, Copilot evaluation, and load-test projects
+ml/        Predictive model training utilities
+tools/     Demo data and Search index provisioning utilities
+infra/     Azure Bicep templates and modules
+docker/    Web and API Dockerfiles
+scripts/   Validation, testing, and deployment utilities
+docs/      Architecture, security, testing, deployment, and portfolio evidence
+```
 
-- **Implemented:** the application and local demo tooling described above.
-- **Verified locally:** dated build, unit, isolated SQL integration, JavaScript, and selected authenticated MVC/API checks listed in the verification register.
-- **Partially verified:** historical 2026-10-15 map/resource/detail captures and owner-provided 2026-10-17 local Map/Login screenshots. The new Map screenshot shows a connected SignalR session at a 1230 × 1285 emulated viewport, but its open Console exposed an access token in the SignalR URL. It was not added to the portfolio screenshot set; re-capture after the logging fix with DevTools closed. No full workflow, role matrix, or responsive acceptance is established.
-- **Not verified:** current visual layouts at desktop/tablet/mobile sizes, a complete end-to-end walkthrough, fresh all-role browser workflows, live AI grounding quality, full SignalR recovery, or operational integration with emergency authorities.
-- **Hosting:** the Central US portfolio Web and API apps are deployed, and the maintainer reports homepage/login, HTTP 200 health checks, SQL connectivity, and AI-disabled mode verified. This is not a verified staging/pilot deployment or approval for real emergencies. The timed local walkthrough remains unexecuted end to end.
+## Further reading
 
-More detail: [feature verification](docs/portfolio/feature-verification.md), [UI verification](docs/portfolio/ui-ux-verification.md), [synthetic dataset](docs/portfolio/synthetic-demo-data.md), and [screenshot evidence](docs/portfolio/screenshots/README.md).
-
-## Roadmap
-
-1. Correct action/recipient authorization gaps and complete durable processing/retry recovery.
-2. Resolve staging provisioning and verify private routing, identities, migrations, and service access.
-3. Demonstrate end-to-end workflows, monitoring, sustained load, and restoration.
-4. Validate model quality and conduct the tabletop and pilot go/no-go review.
-5. Publish a versioned portfolio release with reproducible evidence; expand deployment only after required approvals.
+- [Architecture notes](docs/architecture)
+- [Security baseline](docs/security/security-baseline.md)
+- [Portfolio feature verification](docs/portfolio/feature-verification.md)
+- [Synthetic demo data](docs/portfolio/synthetic-demo-data.md)
+- [Local demo setup](docs/portfolio/demo-script.md)
+- [Portfolio screenshots](docs/portfolio/screenshots/README.md)
+- [Railway showcase setup](docs/portfolio/railway-showcase.md)
 
 ## License
 
-Project-owned code is available under the [MIT License](LICENSE). Third-party libraries, copied vendor assets, map tiles, models, and external services retain their own licenses and terms. Existing vendor notices are preserved; MIT does not grant a Syncfusion license or rights to external provider content.
+Project-owned code is available under the [MIT License](LICENSE). Third-party libraries, vendor assets, map tiles, models, and external services retain their own licenses and terms. The MIT license does not provide a Syncfusion license or rights to external provider content.
