@@ -35,7 +35,7 @@ public sealed class PortfolioShowcaseHostTests
         Assert.Contains("AI Emergency Response", html);
         Assert.Contains("Hosted portfolio showcase", html);
         Assert.Contains("https://github.com/AmarjeetJha17/AI-Emergency-Response", html);
-        Assert.Contains("https://www.youtube.com/results?search_query=AI+Emergency+Response+Amarjeet+Jha", html);
+        Assert.Contains("https://youtu.be/MRcmSNi9vns", html);
 
         var screenshot = await client.GetAsync("/portfolio/dashboard.png");
         Assert.Equal(HttpStatusCode.OK, screenshot.StatusCode);
