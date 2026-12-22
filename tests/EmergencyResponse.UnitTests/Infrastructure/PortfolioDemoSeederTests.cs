@@ -108,6 +108,65 @@ public sealed class PortfolioDemoSeederTests
         Assert.Equal(snapshot.IncidentIds, reseed.IncidentIds);
     }
 
+    [Fact]
+    public async Task Cleanup_RemovesAdditionalMembershipsBetweenDemoOwnedIncidentsAndSituation()
+    {
+        await using var fixture = await CreateFixtureAsync();
+        var db = fixture.Context;
+        var seed = await DatabaseSeeder.SeedPortfolioDemoAsync(db, Options);
+        var unlinkedIncidentId = await db.Incidents
+            .Where(x => x.IncidentNumber == "DEMO18-FIRE-01")
+            .Select(x => x.Id)
+            .SingleAsync();
+        var additionalMembership = new OperationalSituationIncident
+        {
+            Id = Guid.NewGuid(),
+            OperationalSituationId = seed.SituationIds[0],
+            IncidentId = unlinkedIncidentId,
+            AddedAtUtc = DateTime.UtcNow
+        };
+        db.OperationalSituationIncidents.Add(additionalMembership);
+        await db.SaveChangesAsync();
+
+        var cleanup = await DatabaseSeeder.CleanupPortfolioDemoAsync(db, "Test", apply: true);
+
+        Assert.True(cleanup.Applied);
+        Assert.Equal(4, cleanup.RecordCounts[nameof(OperationalSituationIncident)]);
+        Assert.Empty(await db.OperationalSituationIncidents.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Cleanup_RefusesMembershipFromForeignSituationToDemoIncident()
+    {
+        await using var fixture = await CreateFixtureAsync();
+        var db = fixture.Context;
+        var seed = await DatabaseSeeder.SeedPortfolioDemoAsync(db, Options);
+        var foreignSituation = new OperationalSituation
+        {
+            Id = Guid.NewGuid(),
+            SituationNumber = "OPERATOR-SITUATION",
+            Title = "Operator-owned situation",
+            Level = EscalationLevel.Advisory,
+            IncidentCount = 1
+        };
+        db.OperationalSituations.Add(foreignSituation);
+        db.OperationalSituationIncidents.Add(new OperationalSituationIncident
+        {
+            Id = Guid.NewGuid(),
+            OperationalSituation = foreignSituation,
+            IncidentId = seed.IncidentIds[0],
+            AddedAtUtc = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => DatabaseSeeder.CleanupPortfolioDemoAsync(db, "Test", apply: true));
+
+        Assert.Contains("Cleanup blocked", failure.Message);
+        Assert.Equal(6, await db.Incidents.CountAsync());
+        Assert.True(await db.OperationalSituations.AnyAsync(x => x.Id == foreignSituation.Id));
+    }
+
     [Theory]
     [InlineData("note")]
     [InlineData("notification")]
