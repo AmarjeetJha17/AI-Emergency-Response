@@ -84,6 +84,12 @@ public static partial class DatabaseSeeder
         var expected = RecordIds(PortfolioDemoDataset.Build(placeholderTypes, placeholderDepartments, "", "", DateTime.UtcNow));
         var manifest = ReadManifest(marker, expected);
         var situationIds = manifest.Records[nameof(OperationalSituation)];
+        var incidentIds = manifest.Records[nameof(Incident)];
+        // Automatic situation evaluation may add members to a demo-owned situation.
+        // Only accept links whose situation and incident are both manifest-owned.
+        var situationIncidents = await context.OperationalSituationIncidents
+            .Where(x => situationIds.Contains(x.OperationalSituationId) && incidentIds.Contains(x.IncidentId))
+            .ToListAsync(cancellationToken);
         var situationAnalyses = await context.OperationalSituationAnalyses
             .Where(x => situationIds.Contains(x.OperationalSituationId))
             .ToListAsync(cancellationToken);
@@ -93,14 +99,17 @@ public static partial class DatabaseSeeder
         var guardedIds = new Dictionary<string, Guid[]>(manifest.Records)
         {
             [nameof(AuditLog)] = [PortfolioDemoDataset.ManifestId],
-            [nameof(OperationalSituationAnalysis)] = situationAnalyses.Select(x => x.Id).ToArray()
+            [nameof(OperationalSituationAnalysis)] = situationAnalyses.Select(x => x.Id).ToArray(),
+            [nameof(OperationalSituationIncident)] = situationIncidents.Select(x => x.Id).ToArray()
         };
         await RefuseForeignReferencesAsync(context, guardedIds, cancellationToken);
         var owned = new List<BaseEntity>();
         var counts = new Dictionary<string, int>();
         foreach (var group in manifest.Records)
         {
-            var rows = await LoadRecordsAsync(context, group.Key, group.Value, cancellationToken);
+            var rows = group.Key == nameof(OperationalSituationIncident)
+                ? situationIncidents.Cast<BaseEntity>().ToList()
+                : await LoadRecordsAsync(context, group.Key, group.Value, cancellationToken);
             counts[group.Key] = rows.Count;
             owned.AddRange(rows);
         }

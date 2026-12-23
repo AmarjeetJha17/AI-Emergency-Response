@@ -13,6 +13,43 @@ using EmergencyResponse.Web.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (builder.Environment.IsEnvironment("PortfolioShowcase"))
+{
+    var portValue = builder.Configuration["PORT"];
+    if (!string.IsNullOrWhiteSpace(portValue))
+    {
+        if (!int.TryParse(portValue, out var port) || port is < 1 or > 65535)
+        {
+            throw new InvalidOperationException("PORT must be a valid TCP port number.");
+        }
+
+        builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+    }
+
+    var showcase = builder.Build();
+    showcase.UseMiddleware<SecurityHeadersMiddleware>();
+    showcase.UseStaticFiles();
+    showcase.Use(async (context, next) =>
+    {
+        var path = context.Request.Path;
+        if (path != "/" && path != "/health/live" && path != "/health/ready")
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        await next();
+    });
+    showcase.MapGet("/", (IWebHostEnvironment environment) =>
+        Results.File(
+            Path.Combine(environment.WebRootPath!, "portfolio", "index.html"),
+            "text/html; charset=utf-8"));
+    showcase.MapGet("/health/live", () => Results.Ok(new { status = "live" }));
+    showcase.MapGet("/health/ready", () => Results.Ok(new { status = "ready" }));
+    showcase.Run();
+    return;
+}
+
 var keyVaultUri = builder.Configuration["KeyVault:VaultUri"];
 if (!string.IsNullOrWhiteSpace(keyVaultUri))
 {
@@ -253,3 +290,7 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+
+public partial class Program
+{
+}

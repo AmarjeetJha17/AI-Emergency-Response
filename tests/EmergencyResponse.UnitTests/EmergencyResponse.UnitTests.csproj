@@ -10,6 +10,7 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="10.1.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.12" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="Moq" Version="4.20.72" />
     <PackageReference Include="xunit" Version="2.9.3" />
@@ -22,7 +23,7 @@
     <ProjectReference Include="..\..\src\EmergencyResponse.Application\EmergencyResponse.Application.csproj" />
     <ProjectReference Include="..\..\src\EmergencyResponse.Domain\EmergencyResponse.Domain.csproj" />
     <ProjectReference Include="..\..\src\EmergencyResponse.Infrastructure\EmergencyResponse.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\EmergencyResponse.Web\EmergencyResponse.Web.csproj" />
+    <ProjectReference Include="..\..\src\EmergencyResponse.Web\EmergencyResponse.Web.csproj" Aliases="global,showcaseweb" />
     <ProjectReference Include="..\EmergencyResponse.CopilotEvaluation\EmergencyResponse.CopilotEvaluation.csproj" />
   </ItemGroup>
 
